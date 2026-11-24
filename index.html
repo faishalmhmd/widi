@@ -4,9 +4,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Undangan pernikahan Muhamad Faishal Azizi dan Widi Siti Alivah." />
+  <meta name="description"
+    content="Undangan pernikahan digital Muhamad Faishal Azizi &amp; Widi Siti Alivah. Akad nikah dan resepsi Sabtu, 26 Desember 2026 di Plaza Masjid Istiqamah, Bandung. Konfirmasi kehadiran dan RSVP online." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#142b4a" />
+  <link rel="canonical" href="https://widi.faishalmhmd.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="The Wedding of Faishal &amp; Widi" />
+  <meta property="og:title" content="The Wedding of Muhamad Faishal Azizi &amp; Widi Siti Alivah" />
+  <meta property="og:description"
+    content="Undangan pernikahan digital Muhamad Faishal Azizi &amp; Widi Siti Alivah. Akad nikah dan resepsi Sabtu, 26 Desember 2026 di Plaza Masjid Istiqamah, Bandung." />
+  <meta property="og:url" content="https://widi.faishalmhmd.dev/" />
+  <meta property="og:image"
+    content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
+  <meta property="og:image:alt" content="Undangan pernikahan Muhamad Faishal Azizi &amp; Widi Siti Alivah" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The Wedding of Muhamad Faishal Azizi &amp; Widi Siti Alivah" />
+  <meta name="twitter:description"
+    content="Undangan pernikahan digital — Akad nikah &amp; resepsi Sabtu, 26 Desember 2026 di Plaza Masjid Istiqamah, Bandung." />
+  <meta name="twitter:image"
+    content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23142b4a'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23c6a76a' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23c6a76a'/%3E%3C/svg%3E" />
   <title>The Wedding of Muhamad Faishal Azizi &amp; Widi Siti Alivah</title>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      "name": "Pernikahan Muhamad Faishal Azizi & Widi Siti Alivah",
+      "description": "Undangan pernikahan digital — akad nikah dan resepsi Sabtu, 26 Desember 2026 di Plaza Masjid Istiqamah, Bandung.",
+      "startDate": "2026-12-26T09:00:00+07:00",
+      "endDate": "2026-12-26T14:00:00+07:00",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "url": "https://widi.faishalmhmd.dev/",
+      "location": {
+        "@type": "Place",
+        "name": "Plaza Masjid Istiqamah",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Jl. Taman Citarum",
+          "addressLocality": "Bandung",
+          "addressRegion": "Jawa Barat",
+          "addressCountry": "ID"
+        }
+      }
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -1936,16 +1981,17 @@
               this.drawStoryFlowers(context, boxes[0]);
             }
 
+            context.textAlign = "center";
             context.fillStyle = "#c6a76a";
             context.font = "italic 36px 'Playfair Display', Georgia, serif";
-            context.fillText("Dengan penuh cinta dan doa", 540, 1680);
+            context.fillText("Dengan penuh cinta dan doa", 540, 1725);
             context.fillStyle = "#f8f7f2";
             context.font = "500 30px 'Playfair Display', Georgia, serif";
-            context.fillText("Muhamad Faishal Azizi  &  Widi Siti Alivah", 540, 1745, 900);
+            context.fillText("Muhamad Faishal Azizi  &  Widi Siti Alivah", 540, 1790, 900);
             context.fillStyle = "rgba(248, 247, 242, 0.66)";
             context.font = "500 19px 'DM Sans', sans-serif";
-            context.fillText("MASJID ISTIQAMAH · BANDUNG", 540, 1800);
-            context.fillText("TERIMA KASIH ATAS DOA DAN RESTUNYA", 540, 1840);
+            context.fillText("MASJID ISTIQAMAH · BANDUNG", 540, 1845);
+            context.fillText("TERIMA KASIH ATAS DOA DAN RESTUNYA", 540, 1885);
             let storyBlob = null;
             if (typeof canvas.toBlob === "function") {
               storyBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
