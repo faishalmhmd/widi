@@ -1121,7 +1121,8 @@
             untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya.”
             <cite>QS. Ar-Rum: 21</cite>
           </blockquote>
-          <div class="kufi-band kufi-band-navy kufi-groom" style="margin-top: 2.6rem" aria-hidden="true"></div>
+          <div class="kufi-band kufi-band-navy kufi-groom" style="margin-top: 2.6rem; color: black;" aria-hidden="true">
+          </div>
           <p class="opening-copy mt-9">
             Muhamad Faishal Azizi<br /><span style="color: var(--gold)">&amp;</span><br />Widi Siti Alivah
           </p>
@@ -1385,26 +1386,18 @@
             <div class="studio-controls-head">
               <h3>Pilih gambar</h3>
               <span class="studio-selection-info">
-                Terpilih {{ studioSelection.length }}/{{ studioImageCount }}
+                Terpilih {{ studioSelection.length }}/3
                 <span class="studio-selection-dots" aria-hidden="true">
-                  <span v-for="slot in studioImageCount" :key="slot" class="studio-selection-dot"
+                  <span v-for="slot in 3" :key="slot" class="studio-selection-dot"
                     :class="{ filled: slot <= studioSelection.length }"></span>
                 </span>
               </span>
             </div>
             <p>
               Ketuk foto untuk memilih — angka pada foto menunjukkan urutan tampilnya di kolase.
+              Layout kolase menyesuaikan otomatis dengan jumlah foto yang dipilih (maks. 3).
               Kamu juga bisa mengunggah foto sendiri atau memotret langsung.
             </p>
-            <div class="studio-choice-row" role="group" aria-label="Jumlah gambar">
-              <span class="studio-choice-label">Jumlah gambar</span>
-              <button v-for="count in [1, 2, 3]" :key="count" class="studio-count-choice"
-                :class="{ selected: studioImageCount === count }" type="button"
-                :aria-pressed="studioImageCount === count" :aria-label="`${count} gambar`"
-                @click="setStudioImageCount(count)">
-                {{ count }}
-              </button>
-            </div>
             <label class="studio-tilt-toggle">
               <input v-model="studioTilt" type="checkbox" @change="renderStory" />
               <span class="studio-switch" aria-hidden="true"></span>
@@ -1757,7 +1750,7 @@
               return;
             }
             this.uploadedImages.push(photo);
-            if (this.studioSelection.length < this.studioImageCount) {
+            if (this.studioSelection.length < 3) {
               this.studioSelection.push(photo.id);
               this.storyStatus = "Foto kamera ditambahkan dan langsung dipilih untuk kolase.";
             } else {
@@ -1776,26 +1769,12 @@
           const selectedIndex = this.studioSelection.indexOf(id);
           if (selectedIndex !== -1) {
             this.studioSelection = this.studioSelection.filter((photoId) => photoId !== id);
-          } else if (this.studioSelection.length < this.studioImageCount) {
+          } else if (this.studioSelection.length < 3) {
             this.studioSelection.push(id);
           } else {
-            this.storyStatus = `Kolase sudah penuh (${this.studioImageCount} foto). Batalkan satu pilihan dulu untuk menggantinya.`;
+            this.storyStatus = "Kolase maksimal 3 foto. Batalkan satu pilihan dulu untuk menggantinya.";
             return;
           }
-          this.storyReady = false;
-          this.renderStory();
-        },
-        setStudioImageCount(count) {
-          this.studioImageCount = count;
-          let selection = this.studioSelection.slice(0, count);
-          if (selection.length < count) {
-            const additionalPhotos = this.studioAssets
-              .filter((photo) => !selection.includes(photo.id))
-              .slice(0, count - selection.length)
-              .map((photo) => photo.id);
-            selection = [...selection, ...additionalPhotos];
-          }
-          this.studioSelection = selection;
           this.storyReady = false;
           this.renderStory();
         },
@@ -1821,7 +1800,7 @@
           this.uploadedImages.push(...newPhotos);
           let addedToSelection = 0;
           newPhotos.forEach((photo) => {
-            if (this.studioSelection.length < this.studioImageCount) {
+            if (this.studioSelection.length < 3) {
               this.studioSelection.push(photo.id);
               addedToSelection += 1;
             }
@@ -1892,13 +1871,14 @@
           const renderId = ++this.storyRenderId;
           const canvas = this.$refs.storyCanvas;
           this.storyBlob = null;
-          const selectedPhotos = this.selectedStudioAssets.slice(0, this.studioImageCount);
-          if (!canvas || selectedPhotos.length !== this.studioImageCount) {
+          const selectedPhotos = this.selectedStudioAssets.slice(0, 3);
+          if (!canvas || !selectedPhotos.length) {
             this.storyRendering = false;
             this.storyReady = false;
-            this.storyStatus = `Pilih ${this.studioImageCount} gambar untuk membuat kolase (${selectedPhotos.length}/${this.studioImageCount} terpilih).`;
+            this.storyStatus = "Pilih minimal 1 gambar untuk membuat kolase.";
             return;
           }
+          this.studioImageCount = selectedPhotos.length;
 
           this.storyRendering = true;
           this.storyReady = false;
@@ -1932,26 +1912,45 @@
             if (!this.studioOpen || renderId !== this.storyRenderId) {
               return;
             }
-            this.drawKufiBand(context, kufiGroom, 54, 40, 1);
-            this.drawKufiBand(context, kufiBride, 106, 40, 1);
+            const glow = context.createRadialGradient(540, 260, 40, 540, 260, 760);
+            glow.addColorStop(0, "rgba(198, 167, 106, 0.20)");
+            glow.addColorStop(1, "rgba(198, 167, 106, 0)");
+            context.fillStyle = glow;
+            context.fillRect(0, 0, 1080, 1920);
+            const sparkles = [[150, 320], [930, 300], [120, 1560], [950, 1500], [210, 900], [880, 880], [540, 1470], [90, 640], [990, 660], [300, 1620], [790, 1600], [170, 1180], [920, 1200], [540, 240]];
+            context.fillStyle = "rgba(198, 167, 106, 0.55)";
+            sparkles.forEach(([sx, sy], i) => {
+              const r = i % 3 === 0 ? 3.4 : 2.2;
+              context.beginPath();
+              context.arc(sx, sy, r, 0, Math.PI * 2);
+              context.fill();
+            });
+            context.strokeStyle = "rgba(198, 167, 106, 0.45)";
+            context.lineWidth = 2;
+            context.strokeRect(42, 42, 996, 1836);
+            context.strokeStyle = "rgba(198, 167, 106, 0.25)";
+            context.lineWidth = 1;
+            context.strokeRect(58, 58, 964, 1804);
+            this.drawKufiBand(context, kufiGroom, 104, 36, 1);
+            this.drawKufiBand(context, kufiBride, 154, 36, 1);
 
 
             let boxes;
             if (images.length === 1) {
-              boxes = [{ x: 100, y: 520, width: 880, height: 660, rotation: -1.2 }];
+              boxes = [{ x: 100, y: 500, width: 880, height: 640, rotation: -3 }];
             } else if (images.length === 2) {
               boxes = [
-                { x: 180, y: 330, width: 720, height: 540, rotation: -1.2 },
-                { x: 180, y: 900, width: 720, height: 540, rotation: 1.1 },
+                { x: 180, y: 330, width: 720, height: 500, rotation: -2.6 },
+                { x: 180, y: 970, width: 720, height: 500, rotation: 2.3 },
               ];
             } else {
               boxes = [
-                { x: 140, y: 380, width: 800, height: 600, rotation: -1.2 },
-                { x: 140, y: 1010, width: 390, height: 293, rotation: 1.1 },
-                { x: 550, y: 1010, width: 390, height: 293, rotation: -0.9 },
+                { x: 140, y: 350, width: 800, height: 520, rotation: -2.2 },
+                { x: 140, y: 1040, width: 390, height: 260, rotation: 2 },
+                { x: 550, y: 1040, width: 390, height: 260, rotation: -1.8 },
               ];
             }
-            images.forEach((image, index) => this.drawStoryImage(context, image, boxes[index]));
+            images.forEach((image, index) => this.drawStoryImage(context, image, boxes[index], images.length === 1 ? "Faishal & Widi" : ""));
             if (images.length === 1) {
               this.drawStoryFlowers(context, boxes[0]);
             }
@@ -1962,14 +1961,14 @@
             context.textBaseline = "alphabetic";
             context.fillStyle = "#c6a76a";
             context.font = "italic 36px 'Playfair Display', Georgia, serif";
-            context.fillText("Dengan penuh cinta dan doa", 540, 1725);
+            context.fillText("Dengan penuh cinta dan doa", 540, 1670);
             context.fillStyle = "#f8f7f2";
             context.font = "500 30px 'Playfair Display', Georgia, serif";
-            context.fillText("Muhamad Faishal Azizi  &  Widi Siti Alivah", 540, 1790, 900);
+            context.fillText("Muhamad Faishal Azizi  &  Widi Siti Alivah", 540, 1735, 900);
             context.fillStyle = "rgba(248, 247, 242, 0.66)";
             context.font = "500 19px 'DM Sans', sans-serif";
-            context.fillText("MASJID ISTIQAMAH · BANDUNG", 540, 1845);
-            context.fillText("TERIMA KASIH ATAS DOA DAN RESTUNYA", 540, 1885);
+            context.fillText("MASJID ISTIQAMAH · BANDUNG", 540, 1790);
+            context.fillText("TERIMA KASIH ATAS DOA DAN RESTUNYA", 540, 1830);
             let storyBlob = null;
             if (typeof canvas.toBlob === "function") {
               storyBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
@@ -2031,31 +2030,50 @@
             return;
           }
           const tileWidth = tinted.width * (height / tinted.height);
+          const marginX = 72;
           context.save();
           context.globalAlpha = alpha;
-          for (let x = 0; x < 1080; x += tileWidth) {
+          context.beginPath();
+          context.rect(marginX, y, 1080 - marginX * 2, height);
+          context.clip();
+          for (let x = marginX; x < 1080 - marginX; x += tileWidth) {
             context.drawImage(tinted, x, y, tileWidth, height);
           }
           context.restore();
         },
-        drawStoryImage(context, image, box) {
-          const radius = 18;
+        drawStoryImage(context, image, box, caption) {
+          const radius = 6;
           const x = -box.width / 2;
           const y = -box.height / 2;
-          const drawRoundedPath = () => {
+          const padSide = Math.round(box.width * 0.032);
+          const padTop = padSide;
+          const padBottom = Math.round(box.width * 0.115);
+          const paperX = x - padSide;
+          const paperY = y - padTop;
+          const paperWidth = box.width + padSide * 2;
+          const paperHeight = box.height + padTop + padBottom;
+          const drawRoundedPath = (rx, ry, rw, rh, r) => {
             context.beginPath();
-            context.moveTo(x + radius, y);
-            context.arcTo(x + box.width, y, x + box.width, y + box.height, radius);
-            context.arcTo(x + box.width, y + box.height, x, y + box.height, radius);
-            context.arcTo(x, y + box.height, x, y, radius);
-            context.arcTo(x, y, x + box.width, y, radius);
+            context.moveTo(rx + r, ry);
+            context.arcTo(rx + rw, ry, rx + rw, ry + rh, r);
+            context.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
+            context.arcTo(rx, ry + rh, rx, ry, r);
+            context.arcTo(rx, ry, rx + rw, ry, r);
             context.closePath();
           };
 
           context.save();
           context.translate(box.x + box.width / 2, box.y + box.height / 2);
           context.rotate((this.studioTilt ? box.rotation : 0) * (Math.PI / 180));
-          drawRoundedPath();
+          context.save();
+          context.shadowColor = "rgba(0, 0, 0, 0.38)";
+          context.shadowBlur = 34;
+          context.shadowOffsetY = 14;
+          drawRoundedPath(paperX, paperY, paperWidth, paperHeight, 10);
+          context.fillStyle = "#fdfcf8";
+          context.fill();
+          context.restore();
+          drawRoundedPath(x, y, box.width, box.height, radius);
           context.clip();
           const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight);
           const sourceWidth = box.width / scale;
@@ -2071,10 +2089,21 @@
             box.width,
             box.height,
           );
-          drawRoundedPath();
-          context.strokeStyle = "rgba(198, 167, 106, 0.72)";
+          context.restore();
+          context.save();
+          context.translate(box.x + box.width / 2, box.y + box.height / 2);
+          context.rotate((this.studioTilt ? box.rotation : 0) * (Math.PI / 180));
+          drawRoundedPath(paperX, paperY, paperWidth, paperHeight, 10);
+          context.strokeStyle = "rgba(11, 27, 48, 0.14)";
           context.lineWidth = 2;
           context.stroke();
+          if (caption) {
+            context.fillStyle = "#29384a";
+            context.font = "58px 'Parisienne', cursive";
+            context.textAlign = "center";
+            context.textBaseline = "middle";
+            context.fillText(caption, 0, box.height / 2 + padBottom / 2 + 4);
+          }
           context.restore();
         },
         drawStoryFlowers(context, box) {
