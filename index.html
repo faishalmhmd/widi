@@ -836,7 +836,15 @@
         }
 
         .studio-upload {
-          @apply relative mt-5 flex w-full cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-[rgba(20,43,74,.35)] bg-white/50 px-4 py-6 text-center transition-colors;
+          @apply relative mt-5 flex w-full cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-[rgba(20,43,74,.35)] bg-white/50 px-4 py-3 text-center transition-colors;
+        }
+
+        .studio-input-row {
+          @apply mt-5 flex items-stretch gap-3;
+        }
+
+        .studio-input-row .studio-upload {
+          @apply mt-0 flex-1;
         }
 
         .studio-upload:hover,
@@ -1224,7 +1232,6 @@
         <div class="section-inner">
           <p class="eyebrow reveal">Doa untuk kedua mempelai</p>
           <h2 class="section-title reveal">Doa Pengantin</h2>
-          <br>
           <p class="arabic-greeting reveal" lang="ar" dir="rtl">بَارَكَ اللهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ
             بَيْنَكُمَا فِي خَيْرٍ</p>
           <p class="section-intro reveal">“Barakallahu lakuma wa baraka 'alaikuma wa jama'a bainakuma fii khair.”</p>
@@ -1397,16 +1404,10 @@
               <h3>Pilih gambar</h3>
               <span class="studio-selection-info">
                 Terpilih {{ studioSelection.length }}/3
-                <span class="studio-selection-dots" aria-hidden="true">
-                  <span v-for="slot in 3" :key="slot" class="studio-selection-dot"
-                    :class="{ filled: slot <= studioSelection.length }"></span>
-                </span>
               </span>
             </div>
             <p>
-              Ketuk foto untuk memilih — angka pada foto menunjukkan urutan tampilnya di kolase.
-              Layout kolase menyesuaikan otomatis dengan jumlah foto yang dipilih (maks. 3).
-              Kamu juga bisa mengunggah foto sendiri atau memotret langsung.
+              Ketuk foto untuk memilih (maks. 3) — layout kolase menyesuaikan otomatis.
             </p>
             <label class="studio-tilt-toggle">
               <input v-model="studioTilt" type="checkbox" @change="renderStory" />
@@ -1431,20 +1432,19 @@
                 </button>
               </div>
             </div>
-            <label class="studio-upload" :class="{ 'is-dragover': studioDragOver }"
-              @dragover.prevent="studioDragOver = true" @dragleave.prevent="studioDragOver = false"
-              @drop.prevent="handleStudioDrop">
-              <svg class="studio-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-                aria-hidden="true">
-                <path d="M12 16V4m0 0 4 4m-4-4L8 8" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" stroke-linecap="round" />
-              </svg>
-              <span class="studio-upload-title">Unggah foto kamu</span>
-              <span class="studio-upload-hint">Klik di sini atau seret &amp; letakkan foto · JPG, PNG, WebP · tersimpan
-                maks. 6 foto</span>
-              <input type="file" accept="image/jpeg,image/png,image/webp" multiple @change="handleStudioUpload" />
-            </label>
-            <div class="studio-input-actions">
+            <div class="studio-input-row">
+              <label class="studio-upload" :class="{ 'is-dragover': studioDragOver }"
+                @dragover.prevent="studioDragOver = true" @dragleave.prevent="studioDragOver = false"
+                @drop.prevent="handleStudioDrop">
+                <svg class="studio-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                  aria-hidden="true">
+                  <path d="M12 16V4m0 0 4 4m-4-4L8 8" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" stroke-linecap="round" />
+                </svg>
+                <span class="studio-upload-title">Unggah foto</span>
+                <span class="studio-upload-hint">JPG/PNG/WebP · maks. 6 · bisa seret &amp; letakkan</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple @change="handleStudioUpload" />
+              </label>
               <button v-if="!cameraOpen" class="button button-outline studio-camera-toggle" type="button"
                 @click="openCamera">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -1452,7 +1452,7 @@
                   <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
                   <circle cx="12" cy="13.5" r="3.5" />
                 </svg>
-                Ambil dari kamera
+                Kamera
               </button>
             </div>
             <div v-if="cameraOpen" class="studio-camera">
@@ -1547,10 +1547,7 @@
       },
       computed: {
         studioAssets() {
-          return [
-            { id: "catin", src: this.catinSrc, caption: "Faishal & Widi", alt: "Foto calon pengantin Faishal & Widi" },
-            ...this.uploadedImages,
-          ];
+          return [...this.uploadedImages];
         },
         selectedStudioAssets() {
           return this.studioAssets.filter((photo) => this.studioSelection.includes(photo.id));
@@ -1922,6 +1919,11 @@
             context.strokeRect(58, 58, 964, 1804);
             this.drawKufiBand(context, kufiGroom, 104, 36, 1);
             this.drawKufiBand(context, kufiBride, 154, 36, 1);
+            const catinImage = await this.loadStoryImage({ src: this.catinSrc });
+            if (!this.studioOpen || renderId !== this.storyRenderId) {
+              return;
+            }
+            this.drawStoryImage(context, catinImage, { x: 84, y: 1566, width: 168, height: 224, rotation: -4 }, "");
 
 
             let boxes;
@@ -1934,9 +1936,9 @@
               ];
             } else {
               boxes = [
-                { x: 140, y: 350, width: 800, height: 520, rotation: -2.2 },
-                { x: 140, y: 1040, width: 390, height: 260, rotation: 2 },
-                { x: 550, y: 1040, width: 390, height: 260, rotation: -1.8 },
+                { x: 180, y: 290, width: 720, height: 350, rotation: -2.2 },
+                { x: 180, y: 720, width: 720, height: 350, rotation: 1.8 },
+                { x: 180, y: 1150, width: 720, height: 350, rotation: -1.6 },
               ];
             }
             images.forEach((image, index) => this.drawStoryImage(context, image, boxes[index], images.length === 1 ? "Faishal & Widi" : ""));
