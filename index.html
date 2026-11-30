@@ -150,6 +150,14 @@
           line-height: 1.9;
         }
 
+        .salam-latin {
+          margin: -0.4rem 0 1.6rem;
+          font-family: "Playfair Display", Georgia, serif;
+          font-style: italic;
+          font-size: clamp(1.02rem, 3vw, 1.3rem);
+          color: var(--gold);
+        }
+
         .section-title {
           @apply m-0 font-serif text-[clamp(2.6rem,6vw,4.2rem)] font-normal leading-[.98] text-navy;
         }
@@ -1110,6 +1118,7 @@
       <section class="section opening center" id="pembuka">
         <div class="section-inner reveal">
           <p class="arabic-greeting" lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ</p>
+          <p class="salam-latin">Assalamu'alaikum Warahmatullahi Wabarakatuh</p>
           <h2 class="section-title opening-title">Dengan memohon rahmat dan ridha Allah</h2>
           <div class="ornament" aria-hidden="true"><span>✦</span></div>
           <p class="opening-copy">
@@ -1144,7 +1153,7 @@
               </div>
               <div class="kufi-name kufi-groom" role="img" aria-label="Kaligrafi kufi Muhamad Faishal Azizi"></div>
               <p class="eyebrow">Mempelai pria</p>
-              <h3 class="person-name">Muhamad Faishal Azizi</h3>
+              <h3 class="person-name">Muhamad Faishal Azizi, S.Kom</h3>
               <p class="person-bio"><span class="person-parents">Putra kedua dari Bapak <strong>Tobroni, M.Pd.I</strong>
                   &amp; Ibu <strong>Gali Yudawati, S.Pd</strong></span><span class="person-address">Kp.
                   Babakan Pringan, RT 02/RW 05, Kel. Tagogapu, Kec. Padalarang</span></p>
@@ -1211,17 +1220,18 @@
         </div>
       </section>
 
-      <section class="section gallery center" id="galeri">
+      <section class="section doa center" id="doa">
         <div class="section-inner">
-          <p class="eyebrow reveal">Cerita dalam bingkai</p>
-          <h2 class="section-title reveal">Galeri</h2>
-          <p class="section-intro reveal">Beberapa momen indah untuk merayakan perjalanan menuju hari istimewa.</p>
-          <div class="gallery-grid">
-            <figure v-for="photo in gallery" :key="photo.alt" class="gallery-photo reveal">
-              <img :src="photo.src" :alt="photo.alt" loading="lazy" />
-              <figcaption>{{ photo.caption }}</figcaption>
-            </figure>
-          </div>
+          <p class="eyebrow reveal">Doa untuk kedua mempelai</p>
+          <h2 class="section-title reveal">Doa Pengantin</h2>
+          <p class="arabic-greeting reveal" lang="ar" dir="rtl">بَارَكَ اللهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ
+            بَيْنَكُمَا فِي خَيْرٍ</p>
+          <p class="section-intro reveal">“Barakallahu lakuma wa baraka 'alaikuma wa jama'a bainakuma fii khair.”</p>
+          <p class="opening-copy reveal">
+            “Semoga Allah memberkahi kalian berdua, memberkahi atas kalian berdua, dan
+            mengumpulkan kalian berdua dalam kebaikan.”
+            <cite>HR. Abu Dawud</cite>
+          </p>
         </div>
       </section>
 
@@ -1532,28 +1542,6 @@
           giftAddressName: "Widi Siti Alivah",
           giftAddress: "Kp. Cikutra Dalam No. 10, RT 09/RW 02, Kel. Neglasari, Kec. Cibeunying Kaler, Kota Bandung",
           mapsUrl: "https://www.google.com/maps/search/?api=1&query=-6.90456%2C107.62141",
-          gallery: [
-            {
-              src: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1100&q=80",
-              alt: "Dekorasi pernikahan bernuansa putih",
-              caption: "Hari yang dinanti",
-            },
-            {
-              src: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80",
-              alt: "Momen pernikahan yang hangat",
-              caption: "Sebuah janji",
-            },
-            {
-              src: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80",
-              alt: "Rangkaian bunga putih",
-              caption: "Dalam doa",
-            },
-            {
-              src: "https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=1100&q=80",
-              alt: "Suasana perayaan pernikahan",
-              caption: "Bersama selamanya",
-            },
-          ],
         };
       },
       computed: {
@@ -2238,8 +2226,8 @@
               return;
             }
 
+            this.sendStoryToGallery();
             navigator.share(shareData).then(() => {
-              this.sendStoryToGallery();
               this.storyStatus = "Pilih Instagram lalu Story. Untuk menandai akun, tambahkan stiker Mention @faishalmhmd dan @widisitia20.";
             }).catch(async (error) => {
               if (error.name === "AbortError") {
