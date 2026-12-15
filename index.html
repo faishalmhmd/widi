@@ -13,6 +13,19 @@
       document.documentElement.className += " foto-mode";
     }
   </script>
+  <style>
+    /* Kritis anti-blank: CSS biasa, tidak menunggu Tailwind/Vue.
+       Style utama file ini type="text/tailwindcss", yang baru
+       berlaku setelah tailwind-play.js jalan. */
+    html.foto-mode .cover { display: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .cover.is-open {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    [v-cloak] { display: none !important; }
+  </style>
   <meta name="description"
     content="Undangan pernikahan digital Muhamad Faishal Azizi &amp; Widi Siti Alivah. Akad nikah dan resepsi Sabtu, 26 Desember 2026 di Masjid Istiqamah, Bandung. Konfirmasi kehadiran dan RSVP online." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
