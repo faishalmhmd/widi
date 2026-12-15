@@ -12,6 +12,11 @@
         /[?&]story=camera(&|$)/.test(window.location.search)) {
       document.documentElement.className += " foto-mode";
     }
+    window.__widiErrors = [];
+    window.addEventListener("error", function (e) {
+      window.__widiErrors.push((e.message || "error") + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno);
+      if (window.__widiReport) window.__widiReport("error tertangkap");
+    }, true);
   </script>
   <style>
     /* Kritis anti-blank: CSS biasa, tidak menunggu Tailwind/Vue.
@@ -27,6 +32,10 @@
     [v-cloak] { display: none !important; }
     /* iPhone Safari: smooth-scroll + body terkunci bisa mendarat di area kosong. */
     html { scroll-behavior: auto !important; }
+    html, body { overflow-x: hidden !important; max-width: 100%; }
+    *, *::before, *::after { box-sizing: border-box; }
+    img, svg, video, canvas { max-width: 100%; }
+    main, section { max-width: 100vw; }
   </style>
   <meta name="description"
     content="Undangan pernikahan digital Muhamad Faishal Azizi &amp; Widi Siti Alivah. Akad nikah dan resepsi Sabtu, 26 Desember 2026 di Masjid Istiqamah, Bandung. Konfirmasi kehadiran dan RSVP online." />
@@ -2628,6 +2637,37 @@
           }, 150);
         }
       }
+      if (/[?&]debug(=|&|$)/.test(window.location.search)) {
+        var panel = document.createElement("div");
+        panel.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;" +
+          "background:#111;color:#0f0;font:12px monospace;padding:10px;white-space:pre-wrap;" +
+          "max-height:45vh;overflow:auto;border-radius:8px";
+        document.body.appendChild(panel);
+        var report = function (label) {
+          var main = document.querySelector("main");
+          var reveal = document.querySelector(".reveal");
+          var cover = document.querySelector(".cover");
+          panel.textContent =
+            label + "\n" +
+            "UA: " + navigator.userAgent + "\n" +
+            "inner: " + window.innerWidth + "x" + window.innerHeight +
+            " scrollY: " + window.scrollY + "\n" +
+            "bodyScrollW: " + document.body.scrollWidth +
+            " docScrollW: " + document.documentElement.scrollWidth + "\n" +
+            "Vue: " + (typeof Vue !== "undefined") +
+            " countdownRaw: " + vueFailed + "\n" +
+            "cover: " + (cover ? getComputedStyle(cover).display + "/" +
+              getComputedStyle(cover).opacity + "/" + getComputedStyle(cover).visibility : "-") + "\n" +
+            "mainRect: " + (main ? Math.round(main.getBoundingClientRect().top) + "," +
+              Math.round(main.getBoundingClientRect().left) + " " +
+              Math.round(main.getBoundingClientRect().width) + "x" +
+              Math.round(main.getBoundingClientRect().height) : "-") + "\n" +
+            "revealOpacity: " + (reveal ? getComputedStyle(reveal).opacity : "-") + "\n" +
+            "errors: " + (window.__widiErrors || []).join(" | ");
+        };
+        window.__widiReport = report;
+        report("debug siap, klik Buka Undangan");
+      }
       var btn = document.getElementById("openInvitationBtn");
       if (!btn) return;
       btn.addEventListener("click", function () {
@@ -2639,7 +2679,10 @@
           item.classList.add("visible");
         });
         window.scrollTo(0, 0);
-        window.setTimeout(function () { window.scrollTo(0, 0); }, 120);
+        window.setTimeout(function () {
+          window.scrollTo(0, 0);
+          if (window.__widiReport) window.__widiReport("setelah klik Buka Undangan");
+        }, 400);
       });
     })();
   </script>
