@@ -25,6 +25,8 @@
       pointer-events: none !important;
     }
     [v-cloak] { display: none !important; }
+    /* iPhone Safari: smooth-scroll + body terkunci bisa mendarat di area kosong. */
+    html { scroll-behavior: auto !important; }
   </style>
   <meta name="description"
     content="Undangan pernikahan digital Muhamad Faishal Azizi &amp; Widi Siti Alivah. Akad nikah dan resepsi Sabtu, 26 Desember 2026 di Masjid Istiqamah, Bandung. Konfirmasi kehadiran dan RSVP online." />
@@ -2358,9 +2360,8 @@
         openInvitation() {
           this.isOpen = true;
           document.body.classList.remove("locked");
-          window.setTimeout(() => {
-            var pembuka = document.querySelector("#pembuka"); if (pembuka) pembuka.scrollIntoView({ behavior: "smooth" });
-          }, 120);
+          window.scrollTo(0, 0);
+          window.setTimeout(() => window.scrollTo(0, 0), 120);
         },
         observeSections() {
           if (!("IntersectionObserver" in window)) {
@@ -2637,13 +2638,8 @@
         document.querySelectorAll(".reveal").forEach(function (item) {
           item.classList.add("visible");
         });
-        window.setTimeout(function () {
-          var target = document.querySelector("#pembuka");
-          if (target && target.scrollIntoView) {
-            try { target.scrollIntoView({ behavior: "smooth" }); }
-            catch (e) { target.scrollIntoView(); }
-          }
-        }, 120);
+        window.scrollTo(0, 0);
+        window.setTimeout(function () { window.scrollTo(0, 0); }, 120);
       });
     })();
   </script>
