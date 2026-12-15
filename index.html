@@ -4,6 +4,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache" />
+  <script>
+    // QR foto (?foto=1): tandai sejak awal supaya cover tidak pernah tampil,
+    // tidak menunggu Vue/Tailwind selesai dimuat (penting di Safari).
+    if (/[?&](foto|kamera)(=|&|$)/.test(window.location.search) ||
+        /[?&]story=camera(&|$)/.test(window.location.search)) {
+      document.documentElement.className += " foto-mode";
+    }
+  </script>
   <meta name="description"
     content="Undangan pernikahan digital Muhamad Faishal Azizi &amp; Widi Siti Alivah. Akad nikah dan resepsi Sabtu, 26 Desember 2026 di Masjid Istiqamah, Bandung. Konfirmasi kehadiran dan RSVP online." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -229,6 +238,18 @@
 
         [v-cloak] {
           display: none !important;
+        }
+
+        /* Mode QR foto: tombol Buka Undangan dilewati total. */
+        html.foto-mode .cover {
+          display: none !important;
+        }
+
+        /* Konten tidak boleh blank gara-gara animasi reveal di Safari:
+           tampilkan selalu, animasi masuk dikorbankan demi keandalan. */
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
         }
 
         .cover {
@@ -2599,9 +2620,10 @@
         var cover = document.querySelector(".cover");
         if (cover) cover.classList.add("is-open");
         document.body.classList.remove("locked");
-        // Section pertama langsung tampil, jangan tunggu observer.
-        var first = document.querySelectorAll("#pembuka .reveal");
-        first.forEach(function (item) { item.classList.add("visible"); });
+        // Semua section langsung tampil, jangan tunggu observer.
+        document.querySelectorAll(".reveal").forEach(function (item) {
+          item.classList.add("visible");
+        });
         window.setTimeout(function () {
           var target = document.querySelector("#pembuka");
           if (target && target.scrollIntoView) {
