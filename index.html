@@ -17,15 +17,18 @@
     content="Undangan pernikahan digital Muhamad Faishal Azizi &amp; Widi Siti Alivah. Akad nikah dan resepsi Sabtu, 26 Desember 2026 di Masjid Istiqamah, Bandung." />
   <meta property="og:url" content="https://widi.faishalmhmd.dev/" />
   <meta property="og:image"
-    content="https://widi.faishalmhmd.dev/catin-seo.jpeg" />
-  <meta property="og:image:secure_url" content="https://widi.faishalmhmd.dev/catin-seo.jpeg" />
+    content="https://widi.faishalmhmd.dev/og-image.jpg" />
+  <meta property="og:image:secure_url" content="https://widi.faishalmhmd.dev/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Undangan pernikahan Muhamad Faishal Azizi &amp; Widi Siti Alivah" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="The Wedding of Muhamad Faishal Azizi &amp; Widi Siti Alivah" />
   <meta name="twitter:description"
     content="Undangan pernikahan digital — Akad nikah &amp; resepsi Sabtu, 26 Desember 2026 di Masjid Istiqamah, Bandung." />
   <meta name="twitter:image"
-    content="https://widi.faishalmhmd.dev/catin-seo.jpeg" />
+    content="https://widi.faishalmhmd.dev/og-image.jpg" />
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23142b4a'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23c6a76a' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23c6a76a'/%3E%3C/svg%3E" />
   <title>The Wedding of Muhamad Faishal Azizi &amp; Widi Siti Alivah</title>
@@ -40,6 +43,7 @@
       "eventStatus": "https://schema.org/EventScheduled",
       "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
       "url": "https://widi.faishalmhmd.dev/",
+      "image": "https://widi.faishalmhmd.dev/og-image.jpg",
       "location": {
         "@type": "Place",
         "name": "Masjid Istiqamah",
@@ -206,6 +210,55 @@
 
         .cover.is-open {
           @apply pointer-events-none invisible opacity-0;
+        }
+
+        /* Safari: cover tetap bisa di-scroll kalau konten lebih tinggi dari layar,
+           dan tombol tetap menerima tap. */
+        .cover {
+          overflow-x: hidden;
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+
+        .cover .button {
+          position: relative;
+          z-index: 20;
+          touch-action: manipulation;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        [v-cloak] {
+          display: none !important;
+        }
+
+        @media (max-height: 720px) {
+          .cover {
+            padding-top: 1.25rem;
+            padding-bottom: 1.25rem;
+          }
+
+          .cover h1 {
+            font-size: clamp(2.4rem, 8vw, 4rem);
+          }
+
+          .cover-art {
+            width: min(34vw, 150px);
+            min-width: 110px;
+            margin-bottom: .5rem;
+          }
+
+          .cover-recipient {
+            margin-top: 1rem;
+            margin-bottom: .75rem;
+          }
+
+          .cover-caption {
+            margin-bottom: 1rem;
+          }
+
+          .cover .kufi-band-stack {
+            display: none;
+          }
         }
 
         .cover::before,
@@ -1113,7 +1166,7 @@
           <circle cx="65" cy="111" r="1" fill="#f8f7f2" opacity=".8" />
         </svg>
         <p class="cover-caption">Dengan penuh kebahagiaan, kami mengundang Anda</p>
-        <button class="button button-gold" type="button" @click="openInvitation">
+        <button id="openInvitationBtn" class="button button-gold" type="button" @click="openInvitation">
           Buka Undangan <span aria-hidden="true">→</span>
         </button>
         <div class="kufi-band-stack" style="margin-top: 2.2rem" aria-hidden="true">
@@ -1354,7 +1407,7 @@
       <footer class="footer">Dengan cinta · Muhamad Faishal Azizi &amp; Widi Siti Alivah</footer>
     </main>
 
-    <div v-if="giftOpen" class="studio-backdrop" @click.self="closeGift">
+    <div v-if="giftOpen" v-cloak class="studio-backdrop" @click.self="closeGift">
       <section class="gift-modal" role="dialog" aria-modal="true" aria-labelledby="gift-title" @keydown.esc="closeGift">
         <button ref="giftClose" class="gift-modal-close" type="button" aria-label="Tutup informasi rekening"
           @click="closeGift">
@@ -1376,7 +1429,7 @@
       </section>
     </div>
 
-    <div v-if="studioOpen" class="studio-backdrop" @click.self="closeStoryStudio">
+    <div v-if="studioOpen" v-cloak class="studio-backdrop" @click.self="closeStoryStudio">
       <section class="studio-dialog" role="dialog" aria-modal="true" aria-labelledby="studio-title" tabindex="-1"
         @keydown.esc="closeStoryStudio">
         <header class="studio-header">
@@ -2346,6 +2399,26 @@
         },
       },
     }).mount("#app");
+  </script>
+  <script>
+    // Fallback tanpa Vue: tombol Buka Undangan tetap jalan di Safari
+    // walau script Vue/CDN gagal dimuat. Idempotent kalau Vue juga jalan.
+    (function () {
+      var btn = document.getElementById("openInvitationBtn");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var cover = document.querySelector(".cover");
+        if (cover) cover.classList.add("is-open");
+        document.body.classList.remove("locked");
+        window.setTimeout(function () {
+          var target = document.querySelector("#pembuka");
+          if (target && target.scrollIntoView) {
+            try { target.scrollIntoView({ behavior: "smooth" }); }
+            catch (e) { target.scrollIntoView(); }
+          }
+        }, 120);
+      });
+    })();
   </script>
 </body>
 
