@@ -103,11 +103,11 @@
       },
     };
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind-play.js"></script>
   <script>
     window.tailwind.config = window.tailwindConfig;
   </script>
-  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="vue.global.prod.js"></script>
   <style type="text/tailwindcss">
     @layer base {
         html {
@@ -229,6 +229,15 @@
 
         [v-cloak] {
           display: none !important;
+        }
+
+        .cover {
+          min-height: 100vh;
+          min-height: 100svh;
+        }
+
+        .studio-backdrop {
+          -webkit-backdrop-filter: blur(7px);
         }
 
         @media (max-height: 720px) {
@@ -1260,7 +1269,7 @@
             </article>
           </div>
           <div class="reveal" style="margin-top: 2.5rem">
-            <a class="button" :href="mapsUrl" target="_blank" rel="noreferrer">Buka Google Maps ↗</a>
+            <a class="button" href="https://www.google.com/maps/search/?api=1&amp;query=-6.90456%2C107.62141" :href="mapsUrl" target="_blank" rel="noreferrer">Buka Google Maps ↗</a>
           </div>
           <div class="kufi-band kufi-bride" style="margin-top: 2.5rem" aria-hidden="true"></div>
         </div>
@@ -1313,7 +1322,7 @@
             <p class="gift-teaser">
               Ketuk tombol di bawah untuk melihat informasi rekening kami.
             </p>
-            <button class="button button-gold" type="button" @click="openGift">
+            <button id="openGiftBtn" class="button button-gold" type="button" @click="openGift">
               Wedding Gift · Lihat Rekening
             </button>
           </div>
@@ -1327,7 +1336,7 @@
           <p class="section-intro reveal">
             Mohon isi konfirmasi kehadiran dan sampaikan doa terbaik untuk kami.
           </p>
-          <form class="rsvp-form reveal" @submit.prevent="submitRsvp">
+          <form id="rsvpForm" class="rsvp-form reveal" @submit.prevent="submitRsvp">
             <div class="field">
               <label for="guest-name">Nama tamu</label>
               <input id="guest-name" v-model.trim="form.name" name="name" autocomplete="name"
@@ -1407,9 +1416,9 @@
       <footer class="footer">Dengan cinta · Muhamad Faishal Azizi &amp; Widi Siti Alivah</footer>
     </main>
 
-    <div v-if="giftOpen" v-cloak class="studio-backdrop" @click.self="closeGift">
+    <div id="giftBackdrop" v-if="giftOpen" v-cloak class="studio-backdrop" @click.self="closeGift">
       <section class="gift-modal" role="dialog" aria-modal="true" aria-labelledby="gift-title" @keydown.esc="closeGift">
-        <button ref="giftClose" class="gift-modal-close" type="button" aria-label="Tutup informasi rekening"
+        <button id="giftCloseBtn" ref="giftClose" class="gift-modal-close" type="button" aria-label="Tutup informasi rekening"
           @click="closeGift">
           ×
         </button>
@@ -2428,6 +2437,135 @@
         reveals.forEach(function (item) { io.observe(item); });
       } else {
         reveals.forEach(function (item) { item.classList.add("visible"); });
+      }
+
+      // ---- Fallback fitur utama kalau Vue tetap gagal jalan ----
+      var vueFailed = !!document.querySelector(".countdown-number") &&
+        document.querySelector(".countdown-number").textContent.indexOf("{{") !== -1;
+      if (vueFailed) {
+        // Countdown
+        var grid = document.querySelector(".countdown-grid");
+        var note = document.querySelector(".countdown-note");
+        var labels = ["Hari", "Jam", "Menit", "Detik"];
+        if (grid) {
+          grid.innerHTML = labels.map(function (label) {
+            return '<div class="countdown-cell"><span class="countdown-number">--</span>' +
+              '<span class="countdown-label">' + label + "</span></div>";
+          }).join("");
+          var nums = grid.querySelectorAll(".countdown-number");
+          var tick = function () {
+            var dist = Math.max(0, new Date("2026-12-26T00:00:00+07:00").getTime() - Date.now());
+            var vals = [
+              Math.floor(dist / 86400000),
+              Math.floor((dist % 86400000) / 3600000),
+              Math.floor((dist % 3600000) / 60000),
+              Math.floor((dist % 60000) / 1000)
+            ];
+            vals.forEach(function (v, i) {
+              nums[i].textContent = (v < 10 ? "0" : "") + v;
+            });
+            if (note) note.textContent = dist <= 0
+              ? "Hari bahagia kami telah tiba."
+              : "Dengan penuh sukacita kami menantikan hari istimewa.";
+          };
+          tick();
+          window.setInterval(tick, 1000);
+        }
+        // Wedding Gift
+        var giftBackdrop = document.getElementById("giftBackdrop");
+        var giftBtn = document.getElementById("openGiftBtn");
+        var giftClose = document.getElementById("giftCloseBtn");
+        if (giftBackdrop && giftBtn) {
+          var fill = function (sel, text) {
+            var el = giftBackdrop.querySelector(sel);
+            if (el) el.textContent = text;
+          };
+          fill(".gift-bank", "BRI");
+          fill(".gift-account-big", "7006-01-005552-50-6");
+          fill(".gift-owner", "Atas nama Widi Siti Alivah");
+          fill(".gift-address-name", "Widi Siti Alivah");
+          fill(".gift-address", "Kp. Cikutra Dalam No. 10, RT 09/RW 02, Kel. Neglasari, Kec. Cibeunying Kaler, Kota Bandung");
+          giftBackdrop.style.display = "none";
+          giftBackdrop.removeAttribute("v-cloak");
+          var setGift = function (open) {
+            giftBackdrop.style.display = open ? "" : "none";
+            document.body.classList[open ? "add" : "remove"]("locked");
+          };
+          giftBtn.addEventListener("click", function () { setGift(true); });
+          if (giftClose) giftClose.addEventListener("click", function () { setGift(false); });
+          giftBackdrop.addEventListener("click", function (e) {
+            if (e.target === giftBackdrop) setGift(false);
+          });
+        }
+        // RSVP + daftar ucapan
+        var form = document.getElementById("rsvpForm");
+        var apiUrl = "https://script.google.com/macros/s/AKfycbw7NrDbZgguM6ri6aeaQGmW9Nb7dk917x1FIGv4tZXtmAvhsw4M_DbVDeE0ABIF0trsGg/exec";
+        var esc = function (t) {
+          return String(t == null ? "" : t)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        };
+        var renderWishes = function (entries) {
+          var list = document.querySelector(".wishes-list");
+          if (!list || !entries || !entries.length) return;
+          var attending = entries.filter(function (w) { return w.attendance === "Hadir"; }).length;
+          var html = '<h3 class="wishes-heading">Ucapan &amp; Konfirmasi Tamu</h3>' +
+            '<p class="wishes-summary">' + entries.length + " tamu sudah mengisi · " +
+            attending + " konfirmasi hadir</p>";
+          entries.forEach(function (w) {
+            html += '<article class="wish"><div class="wish-head"><strong>' + esc(w.name) +
+              '</strong><span class="wish-badge' + (w.attendance !== "Hadir" ? " absent" : "") + '">' +
+              esc(w.attendance) + "</span></div><p>" + esc(w.message) + "</p></article>";
+          });
+          list.innerHTML = html;
+        };
+        var loadWishes = function () {
+          fetch(apiUrl, { cache: "no-store" })
+            .then(function (r) { return r.json(); })
+            .then(function (result) { if (result.ok) renderWishes(result.entries); })
+            .catch(function () { /* daftar ucapan opsional */ });
+        };
+        if (form) {
+          var submitBtn = form.querySelector(".form-submit");
+          if (submitBtn) submitBtn.textContent = "Kirim konfirmasi";
+          var status = document.createElement("p");
+          status.className = "form-status";
+          status.setAttribute("role", "status");
+          form.appendChild(status);
+          form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var name = document.getElementById("guest-name").value.trim();
+            var attendance = document.getElementById("attendance").value;
+            var message = document.getElementById("guest-wish").value.trim();
+            if (!name || !attendance || !message) {
+              status.textContent = "Mohon lengkapi semua kolom terlebih dahulu.";
+              return;
+            }
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Mengirim..."; }
+            fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                name: name, attendance: attendance, message: message,
+                sentAt: new Date().toISOString()
+              })
+            })
+              .then(function (r) { return r.json(); })
+              .then(function (result) {
+                if (!result.ok) throw new Error(result.error || "ditolak");
+                status.textContent = "Terima kasih! Konfirmasi kehadiranmu sudah tersimpan.";
+                form.reset();
+                loadWishes();
+              })
+              .catch(function () {
+                status.textContent = "Maaf, konfirmasi gagal tersimpan. Silakan coba lagi.";
+              })
+              .then(function () {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Kirim konfirmasi"; }
+              });
+          });
+          loadWishes();
+        }
       }
       var btn = document.getElementById("openInvitationBtn");
       if (!btn) return;
