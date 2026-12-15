@@ -1409,7 +1409,7 @@
         <p class="closing-names">Muhamad Faishal Azizi<br />&amp;<br />Widi Siti Alivah</p>
         <div class="kufi-band kufi-bride" style="margin: 1.8rem auto 0; max-width: 560px; opacity: 1"
           aria-hidden="true"></div>
-        <button class="button button-gold studio-launch" type="button" @click="openStoryStudio">
+        <button id="studioLaunchBtn" class="button button-gold studio-launch" type="button" @click="openStoryStudio">
           Buat Story Instagram
         </button>
       </section>
@@ -1652,6 +1652,18 @@
         }, 1000);
         this.loadRsvp();
         this.$nextTick(() => this.observeSections());
+        // QR foto (?foto=1): lewati cover, langsung Studio Story + kamera.
+        var params = new URLSearchParams(window.location.search);
+        if (params.has("foto") || params.has("kamera") || params.get("story") === "camera") {
+          this.isOpen = true;
+          this.cameraFacing = "user";
+          this.$nextTick(() => {
+            this.openStoryStudio();
+            // Sebagian browser mewajibkan tap sebelum kamera menyala;
+            // kalau gagal, status studio meminta tamu menekan tombol kamera.
+            window.setTimeout(() => this.openCamera(), 350);
+          });
+        }
       },
       beforeUnmount() {
         window.clearInterval(this.countdownTimer);
@@ -2565,6 +2577,20 @@
               });
           });
           loadWishes();
+        }
+      }
+      var isFotoQr = /[?&](foto|kamera)(=|&|$)/.test(window.location.search) ||
+        /[?&]story=camera(&|$)/.test(window.location.search);
+      if (isFotoQr && vueFailed) {
+        var coverEl = document.querySelector(".cover");
+        if (coverEl) coverEl.classList.add("is-open");
+        document.body.classList.remove("locked");
+        var launch = document.getElementById("studioLaunchBtn");
+        if (launch) {
+          window.setTimeout(function () {
+            launch.scrollIntoView();
+            launch.focus();
+          }, 150);
         }
       }
       var btn = document.getElementById("openInvitationBtn");
