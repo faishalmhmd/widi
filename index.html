@@ -1654,7 +1654,7 @@
         openGift() {
           this.giftOpen = true;
           document.body.classList.add("locked");
-          this.$nextTick(() => this.$refs.giftClose?.focus());
+          this.$nextTick(() => { if (this.$refs.giftClose) this.$refs.giftClose.focus(); });
         },
         closeGift() {
           this.giftOpen = false;
@@ -1666,7 +1666,7 @@
           this.storyStatus = "Menyiapkan pratinjau Story…";
           document.body.classList.add("locked");
           this.$nextTick(() => {
-            this.$refs.studioClose?.focus();
+            if (this.$refs.studioClose) this.$refs.studioClose.focus();
             this.renderStory();
           });
         },
@@ -1679,7 +1679,7 @@
           document.body.classList.remove("locked");
         },
         async openCamera() {
-          if (!navigator.mediaDevices?.getUserMedia) {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             this.storyStatus = "Kamera tidak tersedia. Buka halaman melalui HTTPS atau browser yang mendukung kamera.";
             return;
           }
@@ -1744,7 +1744,7 @@
         },
         async captureCameraPhoto() {
           const video = this.$refs.cameraVideo;
-          if (!this.cameraStream || !video?.videoWidth || video.readyState < 2) {
+          if (!this.cameraStream || !video || !video.videoWidth || video.readyState < 2) {
             this.storyStatus = "Kamera belum siap. Tunggu pratinjau muncul lalu coba lagi.";
             return;
           }
@@ -1864,7 +1864,7 @@
         },
         handleStudioDrop(event) {
           this.studioDragOver = false;
-          const files = Array.from(event.dataTransfer?.files || []);
+          const files = Array.from((event.dataTransfer && event.dataTransfer.files) || []);
           if (files.length) {
             this.addStudioFiles(files);
           }
@@ -1875,7 +1875,7 @@
             return;
           }
           URL.revokeObjectURL(photo.src);
-          this.storyImageCache?.delete(photo.src);
+          if (this.storyImageCache) this.storyImageCache.delete(photo.src);
           this.uploadedImages = this.uploadedImages.filter((image) => image.id !== id);
           this.studioSelection = this.studioSelection.filter((photoId) => photoId !== id);
           this.storyStatus = "Foto dihapus dari daftar.";
@@ -1923,7 +1923,7 @@
           this.storyReady = false;
           this.storyStatus = "Sedang menyusun kolase…";
           try {
-            if (document.fonts?.ready) {
+            if (document.fonts && document.fonts.ready) {
               await document.fonts.ready;
             }
             const images = await Promise.all(
@@ -2304,7 +2304,7 @@
           this.isOpen = true;
           document.body.classList.remove("locked");
           window.setTimeout(() => {
-            document.querySelector("#pembuka")?.scrollIntoView({ behavior: "smooth" });
+            var pembuka = document.querySelector("#pembuka"); if (pembuka) pembuka.scrollIntoView({ behavior: "smooth" });
           }, 120);
         },
         observeSections() {
@@ -2404,12 +2404,40 @@
     // Fallback tanpa Vue: tombol Buka Undangan tetap jalan di Safari
     // walau script Vue/CDN gagal dimuat. Idempotent kalau Vue juga jalan.
     (function () {
+      // Nama tamu tetap tampil walau Vue gagal dimuat di Safari.
+      var recipient = document.querySelector(".cover-recipient strong");
+      if (recipient && recipient.textContent.indexOf("{{") !== -1) {
+        var raw = "";
+        try {
+          raw = new URLSearchParams(window.location.search).get("invite") || "";
+        } catch (e) { raw = ""; }
+        recipient.textContent =
+          raw.replace(/-/g, " ").replace(/\s+/g, " ").trim() || "Tamu Undangan";
+      }
+      // Animasi reveal tanpa Vue: tanpa ini semua section opacity 0 (blank putih).
+      var reveals = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        reveals.forEach(function (item) { io.observe(item); });
+      } else {
+        reveals.forEach(function (item) { item.classList.add("visible"); });
+      }
       var btn = document.getElementById("openInvitationBtn");
       if (!btn) return;
       btn.addEventListener("click", function () {
         var cover = document.querySelector(".cover");
         if (cover) cover.classList.add("is-open");
         document.body.classList.remove("locked");
+        // Section pertama langsung tampil, jangan tunggu observer.
+        var first = document.querySelectorAll("#pembuka .reveal");
+        first.forEach(function (item) { item.classList.add("visible"); });
         window.setTimeout(function () {
           var target = document.querySelector("#pembuka");
           if (target && target.scrollIntoView) {
