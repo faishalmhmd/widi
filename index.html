@@ -21,7 +21,7 @@
           url.searchParams.delete("v");
           window.history.replaceState(null, "", url.pathname + url.search + url.hash);
         }
-        var versi = "2026-12-16-5";
+        var versi = "2026-12-16-6";
         if (window.localStorage.getItem("widi-versi") !== versi) {
           window.localStorage.setItem("widi-versi", versi);
           var bersih = [];
@@ -1680,6 +1680,10 @@
   </div>
 
   <script>
+    // Snapshot HTML statis sebelum Vue mount. Di Safari iPhone render Vue
+    // bisa gagal di tengah (InvalidCharacterError) dan <main> hilang dari
+    // DOM, jadi fallback di bawah memulihkan snapshot ini.
+    window.__widiSnapshot = document.getElementById("app").innerHTML;
     const { createApp } = Vue;
 
     function getInviteName() {
@@ -2554,6 +2558,10 @@
     // Fallback tanpa Vue: tombol Buka Undangan tetap jalan di Safari
     // walau script Vue/CDN gagal dimuat. Idempotent kalau Vue juga jalan.
     (function () {
+      // Render Vue gagal sebagian (main hilang): pulihkan HTML statis.
+      if (!document.querySelector("main") && window.__widiSnapshot) {
+        document.getElementById("app").innerHTML = window.__widiSnapshot;
+      }
       // Nama tamu tetap tampil walau Vue gagal dimuat di Safari.
       var recipient = document.querySelector(".cover-recipient strong");
       if (recipient && recipient.textContent.indexOf("{{") !== -1) {
@@ -2581,8 +2589,9 @@
       }
 
       // ---- Fallback fitur utama kalau Vue tetap gagal jalan ----
-      var vueFailed = !!document.querySelector(".countdown-number") &&
-        document.querySelector(".countdown-number").textContent.indexOf("{{") !== -1;
+      var countdownEl = document.querySelector(".countdown-number");
+      var vueFailed = !countdownEl ||
+        countdownEl.textContent.indexOf("{{") !== -1;
       if (vueFailed) {
         // Countdown
         var grid = document.querySelector(".countdown-grid");
