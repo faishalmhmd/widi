@@ -21,7 +21,7 @@
           url.searchParams.delete("v");
           window.history.replaceState(null, "", url.pathname + url.search + url.hash);
         }
-        var versi = "2026-12-16-2";
+        var versi = "2026-12-16-3";
         if (window.localStorage.getItem("widi-versi") !== versi) {
           window.localStorage.setItem("widi-versi", versi);
           var bersih = [];
@@ -2752,7 +2752,56 @@
             "errors: " + (window.__widiErrors || []).join(" | ");
         };
         window.__widiReport = report;
+        // Kirim log debug ke server (Apps Script -> sheet "Debug Log"),
+        // hanya saat ?debug=1, supaya bisa dibaca tanpa screenshot.
+        var logUrl = "https://script.google.com/macros/s/AKfycbw7NrDbZgguM6ri6aeaQGmW9Nb7dk917x1FIGv4tZXtmAvhsw4M_DbVDeE0ABIF0trsGg/exec";
+        var kirimLog = function (label) {
+          try {
+            var btnEl = document.getElementById("openInvitationBtn");
+            var rect = btnEl ? btnEl.getBoundingClientRect() : null;
+            var tengah = rect ? document.elementFromPoint(
+              rect.left + rect.width / 2, rect.top + rect.height / 2) : null;
+            var data = {
+              action: "debuglog",
+              label: label,
+              ua: navigator.userAgent,
+              inner: window.innerWidth + "x" + window.innerHeight,
+              scrollY: window.scrollY,
+              docH: document.documentElement.scrollHeight,
+              bodyScrollW: document.body.scrollWidth,
+              vue: typeof Vue !== "undefined",
+              countdownRaw: vueFailed,
+              btnRect: rect ? [Math.round(rect.left), Math.round(rect.top),
+                Math.round(rect.width), Math.round(rect.height)].join(",") : "-",
+              btnHref: btnEl ? btnEl.getAttribute("href") : "-",
+              elemenDiTengahTombol: tengah
+                ? tengah.tagName + "#" + (tengah.id || "") + "." + (tengah.className || "")
+                : "-",
+              errors: (window.__widiErrors || []).join(" | "),
+              hash: window.location.hash
+            };
+            var body = JSON.stringify(data);
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon(logUrl, new Blob([body], { type: "text/plain" }));
+            } else {
+              fetch(logUrl, { method: "POST", headers: { "Content-Type": "text/plain" },
+                body: body, keepalive: true }).catch(function () {});
+            }
+          } catch (e) { /* debug tidak boleh mengganggu halaman */ }
+        };
+        window.__widiKirimLog = kirimLog;
+        document.addEventListener("touchstart", function (e) {
+          var t = e.target;
+          kirimLog("touchstart di " + (t.tagName || "?") + "#" + (t.id || "") +
+            "." + (typeof t.className === "string" ? t.className : ""));
+        }, true);
+        document.addEventListener("click", function (e) {
+          var t = e.target;
+          kirimLog("click di " + (t.tagName || "?") + "#" + (t.id || "") +
+            "." + (typeof t.className === "string" ? t.className : ""));
+        }, true);
         report("debug siap, klik Buka Undangan");
+        kirimLog("halaman dimuat");
       }
       var btn = document.getElementById("openInvitationBtn");
       if (!btn) return;
@@ -2765,6 +2814,7 @@
         // Scroll-nya urusan anchor href="#pembuka" (native, tanpa JS).
         window.setTimeout(function () {
           if (window.__widiReport) window.__widiReport("setelah klik Buka Undangan");
+          if (window.__widiKirimLog) window.__widiKirimLog("setelah klik Buka Undangan");
         }, 600);
       });
     })();
