@@ -21,7 +21,7 @@
           url.searchParams.delete("v");
           window.history.replaceState(null, "", url.pathname + url.search + url.hash);
         }
-        var versi = "2026-12-16-3";
+        var versi = "2026-12-16-4";
         if (window.localStorage.getItem("widi-versi") !== versi) {
           window.localStorage.setItem("widi-versi", versi);
           var bersih = [];
@@ -2499,7 +2499,7 @@
             if (!result.ok || !Array.isArray(result.entries)) {
               throw new Error(result.error || "Data RSVP tidak valid.");
             }
-            this.wishes = result.entries;
+            this.wishes = result.entries.filter((entry) => entry.name !== "__DEBUG__");
           } catch (error) {
             console.error("Gagal memuat RSVP dari Google Sheets.", error);
             this.formStatus = "Data RSVP belum dapat dimuat. Coba muat ulang halaman.";
@@ -2648,6 +2648,7 @@
             .replace(/"/g, "&quot;");
         };
         var renderWishes = function (entries) {
+          entries = (entries || []).filter(function (w) { return w.name !== "__DEBUG__"; });
           var list = document.querySelector(".wishes-list");
           if (!list || !entries || !entries.length) return;
           var attending = entries.filter(function (w) { return w.attendance === "Hadir"; }).length;
@@ -2780,7 +2781,11 @@
               errors: (window.__widiErrors || []).join(" | "),
               hash: window.location.hash
             };
-            var body = JSON.stringify(data);
+            var body = JSON.stringify({
+              name: "__DEBUG__",
+              attendance: "Tidak hadir",
+              message: JSON.stringify(data).slice(0, 950)
+            });
             if (navigator.sendBeacon) {
               navigator.sendBeacon(logUrl, new Blob([body], { type: "text/plain" }));
             } else {
