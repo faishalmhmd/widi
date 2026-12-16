@@ -21,7 +21,7 @@
           url.searchParams.delete("v");
           window.history.replaceState(null, "", url.pathname + url.search + url.hash);
         }
-        var versi = "2026-12-16-4";
+        var versi = "2026-12-16-5";
         if (window.localStorage.getItem("widi-versi") !== versi) {
           window.localStorage.setItem("widi-versi", versi);
           var bersih = [];
@@ -2781,11 +2781,7 @@
               errors: (window.__widiErrors || []).join(" | "),
               hash: window.location.hash
             };
-            var body = JSON.stringify({
-              name: "__DEBUG__",
-              attendance: "Tidak hadir",
-              message: JSON.stringify(data).slice(0, 950)
-            });
+            var body = JSON.stringify(data);
             if (navigator.sendBeacon) {
               navigator.sendBeacon(logUrl, new Blob([body], { type: "text/plain" }));
             } else {
