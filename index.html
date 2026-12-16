@@ -12,6 +12,34 @@
         /[?&]story=camera(&|$)/.test(window.location.search)) {
       document.documentElement.className += " foto-mode";
     }
+    // Link bersih tanpa ?v=: buang parameter v dari alamat (kalau ada),
+    // dan sekali per versi baru bersihkan cache lalu muat ulang.
+    (function () {
+      try {
+        var url = new URL(window.location.href);
+        if (url.searchParams.has("v")) {
+          url.searchParams.delete("v");
+          window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+        }
+        var versi = "2026-12-16-1";
+        if (window.localStorage.getItem("widi-versi") !== versi) {
+          window.localStorage.setItem("widi-versi", versi);
+          var bersih = [];
+          if (window.caches && caches.keys) {
+            bersih.push(caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+            }));
+          }
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+            bersih.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (r) { return r.unregister(); }));
+            }));
+          }
+          bersih.push(fetch(window.location.href, { cache: "reload" }).catch(function () {}));
+          Promise.all(bersih).then(function () { window.location.reload(); });
+        }
+      } catch (e) { /* localStorage bisa diblokir; halaman tetap jalan */ }
+    })();
     window.__widiErrors = [];
     window.addEventListener("error", function (e) {
       window.__widiErrors.push((e.message || "error") + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno);
