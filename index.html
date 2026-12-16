@@ -21,7 +21,7 @@
           url.searchParams.delete("v");
           window.history.replaceState(null, "", url.pathname + url.search + url.hash);
         }
-        var versi = "2026-12-16-10";
+        var versi = "2026-12-16-11";
         if (window.localStorage.getItem("widi-versi") !== versi) {
           window.localStorage.setItem("widi-versi", versi);
           var bersih = [];
@@ -96,15 +96,6 @@
       -webkit-tap-highlight-color: transparent;
     }
     #musicToggle.tampil { display: block; }
-    #musicPlayer {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      left: -10px;
-      bottom: -10px;
-      opacity: 0;
-      pointer-events: none;
-    }
     #openInvitationBtn {
       position: relative;
       z-index: 30;
@@ -2862,49 +2853,33 @@
       });
     })();
   </script>
-  <div id="musicPlayer" aria-hidden="true"></div>
+  <audio id="backsound" src="rahmatan-lil-alamin.mp3" loop preload="auto"></audio>
   <button id="musicToggle" type="button" aria-label="Matikan musik">♪</button>
   <script>
-    // Backsound: Maher Zain - Rahmatun Lil'Alameen (video resmi Awakening),
+    // Backsound lokal: Maher Zain - Rahmatun Lil'Alameen,
     // diputar saat Buka Undangan diklik, volume 30%, loop.
     (function () {
-      var player = null;
-      var mauMain = false;
+      var audio = document.getElementById("backsound");
       var toggle = document.getElementById("musicToggle");
-      function buatPlayer() {
-        player = new YT.Player("musicPlayer", {
-          videoId: "RS36CFaGyIc",
-          playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: "RS36CFaGyIc", playsinline: 1 },
-          events: {
-            onReady: function (e) {
-              e.target.setVolume(30);
-              if (mauMain) e.target.playVideo();
-            }
-          }
-        });
-      }
+      if (!audio) return;
+      audio.volume = 0.3;
       window.__widiPlayMusic = function () {
-        mauMain = true;
+        audio.volume = 0.3;
         if (toggle) toggle.classList.add("tampil");
-        if (player && player.playVideo) { player.setVolume(30); player.playVideo(); return; }
-        if (window.YT && window.YT.Player) { buatPlayer(); return; }
-        window.onYouTubeIframeAPIReady = buatPlayer;
-        var tag = document.createElement("script");
-        tag.src = "https://www.youtube.com/iframe_api";
-        document.head.appendChild(tag);
+        var janji = audio.play();
+        if (janji && janji.catch) janji.catch(function () {});
       };
       if (toggle) {
         toggle.addEventListener("click", function () {
-          if (!player || !player.getPlayerState) return;
-          if (player.getPlayerState() === 1) {
-            player.pauseVideo();
-            toggle.textContent = "✕";
-            toggle.setAttribute("aria-label", "Putar musik");
-          } else {
-            player.setVolume(30);
-            player.playVideo();
+          if (audio.paused) {
+            audio.volume = 0.3;
+            audio.play();
             toggle.textContent = "♪";
             toggle.setAttribute("aria-label", "Matikan musik");
+          } else {
+            audio.pause();
+            toggle.textContent = "✕";
+            toggle.setAttribute("aria-label", "Putar musik");
           }
         });
       }
