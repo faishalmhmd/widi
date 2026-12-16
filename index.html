@@ -21,7 +21,7 @@
           url.searchParams.delete("v");
           window.history.replaceState(null, "", url.pathname + url.search + url.hash);
         }
-        var versi = "2026-12-16-6";
+        var versi = "2026-12-16-7";
         if (window.localStorage.getItem("widi-versi") !== versi) {
           window.localStorage.setItem("widi-versi", versi);
           var bersih = [];
@@ -1691,7 +1691,7 @@
       return rawName.replace(/-/g, " ").replace(/\s+/g, " ").trim() || "Tamu Undangan";
     }
 
-    createApp({
+    window.__widiApp = createApp({
       data() {
         return {
           isOpen: false,
@@ -2552,14 +2552,23 @@
           }
         },
       },
-    }).mount("#app");
+    });
+    try {
+      window.__widiApp.mount("#app");
+    } catch (e) {
+      window.__widiErrors.push("mount: " + (e && e.message));
+    }
   </script>
   <script>
     // Fallback tanpa Vue: tombol Buka Undangan tetap jalan di Safari
     // walau script Vue/CDN gagal dimuat. Idempotent kalau Vue juga jalan.
     (function () {
-      // Render Vue gagal sebagian (main hilang): pulihkan HTML statis.
-      if (!document.querySelector("main") && window.__widiSnapshot) {
+      // Render Vue gagal sebagian (main hilang / error Vue): matikan Vue
+      // supaya tidak me-render ulang dan menghapus isi lagi, lalu
+      // pulihkan HTML statis.
+      var vueError = (window.__widiErrors || []).join(" ").indexOf("vue.global") !== -1;
+      if ((!document.querySelector("main") || vueError) && window.__widiSnapshot) {
+        try { if (window.__widiApp) window.__widiApp.unmount(); } catch (e) {}
         document.getElementById("app").innerHTML = window.__widiSnapshot;
       }
       // Nama tamu tetap tampil walau Vue gagal dimuat di Safari.
