@@ -42,6 +42,25 @@
       position: relative !important;
       inset: auto !important;
       z-index: auto !important;
+      /* Jangan jadi kotak scroll sendiri: konten lebih tinggi dari layar
+         harus bisa dijangkau scroll halaman biasa di iPhone. */
+      overflow: visible !important;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+    #openInvitationBtn {
+      position: relative;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      padding: 14px 28px;
+      pointer-events: auto !important;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
     }
     .cover.is-open {
       opacity: 1 !important;
@@ -1247,9 +1266,9 @@
           <circle cx="65" cy="111" r="1" fill="#f8f7f2" opacity=".8" />
         </svg>
         <p class="cover-caption">Dengan penuh kebahagiaan, kami mengundang Anda</p>
-        <button id="openInvitationBtn" class="button button-gold" type="button" @click="openInvitation">
+        <a id="openInvitationBtn" class="button button-gold" href="#pembuka">
           Buka Undangan <span aria-hidden="true">→</span>
-        </button>
+        </a>
         <div class="kufi-band-stack" style="margin-top: 2.2rem" aria-hidden="true">
           <div class="kufi-band kufi-groom" style="opacity: 1"></div>
           <div class="kufi-band kufi-bride" style="opacity: 1"></div>
@@ -2710,8 +2729,7 @@
         document.querySelectorAll(".reveal").forEach(function (item) {
           item.classList.add("visible");
         });
-        var pembukaEl = document.querySelector("#pembuka");
-        if (pembukaEl) pembukaEl.scrollIntoView({ behavior: "smooth" });
+        // Scroll-nya urusan anchor href="#pembuka" (native, tanpa JS).
         window.setTimeout(function () {
           if (window.__widiReport) window.__widiReport("setelah klik Buka Undangan");
         }, 600);
