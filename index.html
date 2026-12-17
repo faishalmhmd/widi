@@ -21,7 +21,7 @@
           url.searchParams.delete("v");
           window.history.replaceState(null, "", url.pathname + url.search + url.hash);
         }
-        var versi = "2026-12-17-5";
+        var versi = "2026-12-17-6";
         if (window.localStorage.getItem("widi-versi") !== versi) {
           window.localStorage.setItem("widi-versi", versi);
           var bersih = [];
@@ -1733,6 +1733,15 @@
       return rawName.replace(/-/g, " ").replace(/\s+/g, " ").trim() || "Tamu Undangan";
     }
 
+    // Nama form RSVP terisi otomatis dari undangan, kecuali undangan
+    // Keluarga/PT (bukan nama orang) — biar tamu isi nama sendiri.
+    function getAutoFillName() {
+      const name = getInviteName();
+      if (name === "Tamu Undangan") return "";
+      if (/\bkeluarga\b/i.test(name) || /\bpt\b/i.test(name)) return "";
+      return name;
+    }
+
     window.__widiApp = createApp({
       data() {
         return {
@@ -1763,7 +1772,7 @@
           rsvpApiUrl: "https://script.google.com/macros/s/AKfycbw7NrDbZgguM6ri6aeaQGmW9Nb7dk917x1FIGv4tZXtmAvhsw4M_DbVDeE0ABIF0trsGg/exec",
           rsvpSaving: false,
           form: {
-            name: "",
+            name: getAutoFillName(),
             attendance: "",
             wish: "",
           },
@@ -2712,6 +2721,14 @@
         }
         // RSVP + daftar ucapan
         var form = document.getElementById("rsvpForm");
+        var nameInput = document.getElementById("guest-name");
+        if (nameInput && !nameInput.value) {
+          var inviteParam = (new URLSearchParams(window.location.search).get("invite") || "")
+            .replace(/-/g, " ").replace(/\s+/g, " ").trim();
+          if (inviteParam && !/\bkeluarga\b/i.test(inviteParam) && !/\bpt\b/i.test(inviteParam)) {
+            nameInput.value = inviteParam;
+          }
+        }
         var apiUrl = "https://script.google.com/macros/s/AKfycbw7NrDbZgguM6ri6aeaQGmW9Nb7dk917x1FIGv4tZXtmAvhsw4M_DbVDeE0ABIF0trsGg/exec";
         var esc = function (t) {
           return String(t == null ? "" : t)
