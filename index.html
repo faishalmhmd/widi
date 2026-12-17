@@ -21,7 +21,7 @@
           url.searchParams.delete("v");
           window.history.replaceState(null, "", url.pathname + url.search + url.hash);
         }
-        var versi = "2026-12-17-1";
+        var versi = "2026-12-17-2";
         if (window.localStorage.getItem("widi-versi") !== versi) {
           window.localStorage.setItem("widi-versi", versi);
           var bersih = [];
@@ -394,6 +394,11 @@
             margin-bottom: .75rem;
           }
 
+          .cover-recipient strong {
+            font-size: 1.8rem;
+            font-weight: 700;
+          }
+
           .cover-caption {
             margin-bottom: 1rem;
           }
@@ -450,7 +455,7 @@
         }
 
         .cover-recipient strong {
-          @apply mt-1 block font-serif text-[1.55rem] font-normal normal-case tracking-[.02em] text-ivory;
+          @apply mt-1 block font-serif text-[1.8rem] font-bold normal-case tracking-[.02em] text-ivory;
         }
 
         .cover-art {
